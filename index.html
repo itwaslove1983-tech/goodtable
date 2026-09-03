@@ -570,64 +570,97 @@
 
 <script>
 const menuCategories = {
-  'ICE ☕': [
+  '☕ ICE': [
     { name: '아메리카노 ICE', emoji: '🧊', price: 0 },
-    { name: '카페라떼 ICE', emoji: '🧊', price: 0 },
-    { name: '바닐라 라떼 ICE', emoji: '🧊', price: 0 },
-    { name: '카페모카 ICE', emoji: '🧊', price: 0 },
-    { name: '카라멜 마끼아또 ICE', emoji: '🧊', price: 0 },
-    { name: '샷그린티 라떼 ICE', emoji: '🧊', price: 0 },
-    { name: '말차라떼 ICE', emoji: '🧊', price: 0 },
-    { name: '고구마라떼 ICE', emoji: '🧊', price: 0 },
-    { name: '리얼초코라떼 ICE', emoji: '🧊', price: 0 },
+    { name: '꿀아메리카노 ICE', emoji: '🍯', price: 0 },
+    { name: '헤이즐넛 아메리카노 ICE', emoji: '🌰', price: 0 },
+    { name: '바닐라 아메리카노 ICE', emoji: '🌿', price: 0 },
+    { name: '메가리카노 ICE', emoji: '⚡', price: 0 },
+    { name: '콜드브루', emoji: '🧊', price: 0 },
+    { name: '디카페인 아메리카노 ICE', emoji: '🧊', price: 0 },
+    { name: '카페모카 ICE', emoji: '🍫', price: 0 },
+    { name: '카라멜마끼아또 ICE', emoji: '🍮', price: 0 },
+    { name: '연유라떼 ICE', emoji: '🥛', price: 0 },
+    { name: '카페라떼 ICE', emoji: '🥛', price: 0 },
+    { name: '바닐라라떼 ICE', emoji: '🌿', price: 0 },
+    { name: '헤이즐넛라떼 ICE', emoji: '🌰', price: 0 },
+    { name: '녹차라떼 ICE', emoji: '🍵', price: 0 },
+    { name: '초코라떼 ICE', emoji: '🍫', price: 0 },
+    { name: '민트초코라떼 ICE', emoji: '🌱', price: 0 },
+    { name: '고구마라떼 ICE', emoji: '🍠', price: 0 },
+    { name: '토피넛라떼 ICE', emoji: '🌰', price: 0 },
+    { name: '딸기라떼 ICE', emoji: '🍓', price: 0 },
+    { name: '곡물라떼 ICE', emoji: '🌾', price: 0 },
+    { name: '피스타치오라떼 ICE', emoji: '🟢', price: 0 },
+    { name: '슈크림라떼 ICE', emoji: '🧁', price: 0 },
   ],
-  'HOT ☕': [
+  '☕ HOT': [
     { name: '아메리카노 HOT', emoji: '🔥', price: 0 },
-    { name: '카페라떼 HOT', emoji: '🔥', price: 0 },
-    { name: '바닐라 라떼 HOT', emoji: '🔥', price: 0 },
-    { name: '카페모카 HOT', emoji: '🔥', price: 0 },
-    { name: '카라멜 마끼아또 HOT', emoji: '🔥', price: 0 },
-    { name: '샷그린티 라떼 HOT', emoji: '🔥', price: 0 },
-    { name: '말차라떼 HOT', emoji: '🔥', price: 0 },
-    { name: '고구마라떼 HOT', emoji: '🔥', price: 0 },
-    { name: '리얼초코라떼 HOT', emoji: '🔥', price: 0 },
+    { name: '꿀아메리카노 HOT', emoji: '🍯', price: 0 },
+    { name: '헤이즐넛 아메리카노 HOT', emoji: '🌰', price: 0 },
+    { name: '바닐라 아메리카노 HOT', emoji: '🌿', price: 0 },
+    { name: '디카페인 아메리카노 HOT', emoji: '🔥', price: 0 },
+    { name: '카푸치노', emoji: '☁️', price: 0 },
+    { name: '에스프레소', emoji: '⚡', price: 0 },
+    { name: '카페모카 HOT', emoji: '🍫', price: 0 },
+    { name: '카라멜마끼아또 HOT', emoji: '🍮', price: 0 },
+    { name: '연유라떼 HOT', emoji: '🥛', price: 0 },
+    { name: '카페라떼 HOT', emoji: '🥛', price: 0 },
+    { name: '바닐라라떼 HOT', emoji: '🌿', price: 0 },
+    { name: '헤이즐넛라떼 HOT', emoji: '🌰', price: 0 },
+    { name: '녹차라떼 HOT', emoji: '🍵', price: 0 },
+    { name: '초코라떼 HOT', emoji: '🍫', price: 0 },
+    { name: '민트초코라떼 HOT', emoji: '🌱', price: 0 },
+    { name: '고구마라떼 HOT', emoji: '🍠', price: 0 },
+    { name: '토피넛라떼 HOT', emoji: '🌰', price: 0 },
+    { name: '딸기라떼 HOT', emoji: '🍓', price: 0 },
+    { name: '곡물라떼 HOT', emoji: '🌾', price: 0 },
+    { name: '피스타치오라떼 HOT', emoji: '🟢', price: 0 },
+    { name: '슈크림라떼 HOT', emoji: '🧁', price: 0 },
   ],
-  '에이드/주스': [
-    { name: '착한에일', emoji: '🍺', price: 0 },
-    { name: '오렌지파인에이드', emoji: '🍊', price: 0 },
-    { name: '자몽에이드', emoji: '🍋', price: 0 },
-    { name: '깔라만시자몽에이드', emoji: '🟡', price: 0 },
-    { name: '썸머쿨레드', emoji: '🌺', price: 0 },
-    { name: '자몽쥬스', emoji: '🥤', price: 0 },
-  ],
-  '차/기타': [
-    { name: '핫초코', emoji: '🫗', price: 0 },
-    { name: '아이스티', emoji: '🧊', price: 0 },
+  '🍵 차': [
     { name: '유자차', emoji: '🍋', price: 0 },
+    { name: '레몬차', emoji: '🍋', price: 0 },
     { name: '자몽차', emoji: '🍊', price: 0 },
-    { name: '그 겨울', emoji: '❄️', price: 0 },
-    { name: '블랜딩티', emoji: '🫖', price: 0 },
-    { name: '토마토주스 (꿀O)', emoji: '🍅', price: 0 },
-    { name: '토마토주스 (꿀X)', emoji: '🍅', price: 0 },
+    { name: '허니자몽블랙티', emoji: '🍯', price: 0 },
+    { name: '얼그레이티', emoji: '🫖', price: 0 },
+    { name: '캐모마일', emoji: '🌼', price: 0 },
+    { name: '페퍼민트', emoji: '🌱', price: 0 },
+    { name: '자스민티', emoji: '🌸', price: 0 },
+    { name: '녹차', emoji: '🍵', price: 0 },
+    { name: '복숭아아이스티', emoji: '🍑', price: 0 },
+    { name: '레몬말차아이스티', emoji: '🍵', price: 0 },
+    { name: '망고폼 자스민티', emoji: '🥭', price: 0 },
   ],
-  '샐러드': [
-    { name: '콥샐러드', emoji: '🥗', price: 0 },
-    { name: '치킨샐러드', emoji: '🥗', price: 0 },
-    { name: '리코타치즈샐러드', emoji: '🥗', price: 0 },
-    { name: '두부샐러드', emoji: '🥗', price: 0 },
-    { name: '단호박크랩샐러드', emoji: '🥗', price: 0 },
-    { name: '스윗허니에그샐러드', emoji: '🥗', price: 0 },
+  '🍹 주스/에이드': [
+    { name: '딸기바나나주스', emoji: '🍓', price: 0 },
+    { name: '망고바나나주스', emoji: '🥭', price: 0 },
+    { name: '키위주스', emoji: '🥝', price: 0 },
+    { name: '토마토주스', emoji: '🍅', price: 0 },
+    { name: '꿀수박주스', emoji: '🍉', price: 0 },
+    { name: '플레인요거트스무디', emoji: '🥤', price: 0 },
+    { name: '딸기요거트스무디', emoji: '🍓', price: 0 },
+    { name: '블루베리요거트스무디', emoji: '🫐', price: 0 },
+    { name: '쿠키프라페', emoji: '🍪', price: 0 },
+    { name: '민트초코프라페', emoji: '🌱', price: 0 },
+    { name: '초코쿠키프라페', emoji: '🍫', price: 0 },
+    { name: '자몽에이드', emoji: '🍊', price: 0 },
+    { name: '레몬에이드', emoji: '🍋', price: 0 },
+    { name: '청포도에이드', emoji: '🍇', price: 0 },
+    { name: '파인망고코코스무디', emoji: '🍍', price: 0 },
+    { name: '수박소르베 밀키스무디', emoji: '🍉', price: 0 },
+    { name: '수박 리치코코 슬러시', emoji: '🍉', price: 0 },
   ],
-  '샌드위치/랩': [
-    { name: '에그마요 샌드위치', emoji: '🥪', price: 0 },
-    { name: '단호박 크랩 샌드위치', emoji: '🥪', price: 0 },
-    { name: '크랜베리 치킨 샌드위치', emoji: '🥪', price: 0 },
-    { name: '할라피뇨핫치킨랩', emoji: '🌯', price: 0 },
-    { name: '크랜베리치킨랩', emoji: '🌯', price: 0 },
+  '🍧 빙수': [
+    { name: '팥빙 젤라또 파르페', emoji: '🍧', price: 0 },
+    { name: '말차 팥빙 젤라또 파르페', emoji: '🍧', price: 0 },
+    { name: '컵빙수 시리즈', emoji: '🍧', price: 0 },
+    { name: '망고빙수 (시즌)', emoji: '🥭', price: 0 },
+    { name: '딸기빙수 (시즌)', emoji: '🍓', price: 0 },
   ],
 };
 
-const STORAGE_KEY = 'coffee_initials_v5';
+const STORAGE_KEY = 'coffee_initials_v8';
 let initials = [];
 let orders = {};
 let selected = null;
@@ -639,14 +672,17 @@ let inputMode = 'person'; // 'person' | 'menu'
 let multiSelectedMenu = null;
 let multiPickedPersons = new Set();
 
+const FIXED_INITIALS = ['김월','이하','전영','김희','최말','김연','한선','황효','민성','윤미','손세','이종','최승','홍희','이성','곽하','김수'];
+
 function loadData() {
+  initials = [...FIXED_INITIALS]; // 항상 고정 이름 사용
   try {
     const d = localStorage.getItem(STORAGE_KEY);
-    if (d) initials = JSON.parse(d);
+    if (d) orders = JSON.parse(d);
   } catch(e) {}
 }
 function saveData() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(initials)); } catch(e) {}
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(orders)); } catch(e) {}
 }
 
 function render() {
@@ -704,7 +740,7 @@ function renderInitials() {
 
 function confirmAdd() {
   const val = document.getElementById('new-initial').value.trim();
-  if (val && !initials.includes(val)) { initials.push(val); saveData(); }
+  if (val && !initials.includes(val)) { initials.push(val); }
   addingMode = false;
   document.getElementById('add-form').className = 'add-form';
   render();
@@ -759,6 +795,7 @@ function renderMenu() {
       if (idx >= 0) orders[selected].splice(idx, 1); // 이미 있으면 제거
       else orders[selected].push({ name: item.name, price: 0 }); // 없으면 추가
       if (orders[selected].length === 0) delete orders[selected];
+      saveData();
       render();
     };
     grid.appendChild(btn);
@@ -860,6 +897,7 @@ function confirmMulti() {
   });
   multiSelectedMenu = null;
   multiPickedPersons = new Set();
+  saveData();
   renderMenuB(); renderMultiPersonGrid(); updateMultiConfirmBar(); updatePhaseHintB();
   renderOrders(); updateHeaderCount();
   showToast('주문 등록 완료!');
@@ -937,6 +975,7 @@ function removeOrderItem(ini, idx) {
   if (!orders[ini]) return;
   orders[ini].splice(idx, 1);
   if (orders[ini].length === 0) delete orders[ini];
+  saveData();
   render();
 }
 
@@ -973,6 +1012,7 @@ function resetOrders() {
   if (Object.keys(orders).length === 0) return;
   if (!confirm('주문 목록을 초기화할까요?\n(이름 목록은 유지돼요)')) return;
   orders = {}; selected = null;
+  saveData();
   render();
 }
 
@@ -984,10 +1024,6 @@ function showToast(msg) {
 
 // Init
 loadData();
-if (initials.length === 0) {
-  initials = ['이하','전영','김희','최말','김연','한선','황효','정윤','민성','김수','손세','이종','최승','홍지','이성','곽하'];
-  saveData();
-}
 render();
 </script>
 </body>
