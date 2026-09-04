@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>☕ 커피 주문</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F5F2EC;
+    --surface: #FDFCF9;
+    --surface2: #EDE9E1;
+    --border: rgba(0,0,0,0.10);
+    --border-strong: rgba(0,0,0,0.18);
+    --text: #1C1A16;
+    --text-muted: #7A7468;
+    --text-hint: #B0AA9F;
+    --accent: #2D5016;
+    --accent-light: #EAF3DE;
+    --accent-mid: #639922;
+    --accent-bg: #C0DD97;
+    --danger: #A32D2D;
+    --danger-light: #FCEBEB;
+    --mono: 'DM Mono', monospace;
+    --sans: 'Noto Sans KR', sans-serif;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --radius-pill: 999px;
+  }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* Header */
+  .header {
+    background: var(--accent);
+    padding: 20px 24px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-title {
+    font-family: var(--mono);
+    font-size: 18px;
+    font-weight: 500;
+    color: #fff;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .header-title span { opacity: 0.6; font-size: 14px; }
+  .header-count {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--accent-bg);
+    background: rgba(255,255,255,0.1);
+    padding: 4px 12px;
+    border-radius: var(--radius-pill);
+  }
+
+  .main { max-width: 600px; margin: 0 auto; padding: 20px 16px 100px; }
+
+  /* Section */
+  .section { margin-bottom: 28px; }
+  .section-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    color: var(--text-hint);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    padding-left: 2px;
+  }
+
+  /* Initials grid */
+  .initials-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+    gap: 8px;
+  }
+  .initial-card {
+    aspect-ratio: 1;
+    border-radius: var(--radius);
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.15s;
+    position: relative;
+    gap: 4px;
+  }
+  .initial-card:hover { border-color: var(--accent-mid); background: var(--accent-light); }
+  .initial-card.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    transform: scale(1.04);
+    box-shadow: 0 4px 16px rgba(45,80,22,0.25);
+  }
+  .initial-card .initials {
+    font-family: var(--mono);
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1;
+  }
+  .initial-card.active .initials { color: #fff; }
+  .initial-card .ordered-badge {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent-mid);
+    position: absolute;
+    top: 8px; right: 8px;
+  }
+  .initial-card.active .ordered-badge { background: var(--accent-bg); }
+  .initial-card .order-mini {
+    font-size: 9px;
+    color: var(--text-hint);
+    text-align: center;
+    padding: 0 4px;
+    line-height: 1.2;
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .initial-card.active .order-mini { color: rgba(255,255,255,0.65); }
+
+  .add-initial-card {
+    aspect-ratio: 1;
+    border-radius: var(--radius);
+    border: 1.5px dashed var(--border-strong);
+    background: transparent;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.15s;
+    gap: 4px;
+    color: var(--text-hint);
+    font-size: 22px;
+  }
+  .add-initial-card:hover { border-color: var(--accent-mid); color: var(--accent); background: var(--accent-light); }
+  .add-initial-card span { font-size: 11px; font-family: var(--mono); }
+
+  /* Add form */
+  .add-form {
+    display: none;
+    margin-top: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    gap: 10px;
+    align-items: center;
+  }
+  .add-form.visible { display: flex; }
+  .add-form input {
+    flex: 1;
+    font-family: var(--mono);
+    font-size: 18px;
+    font-weight: 500;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    color: var(--text);
+    letter-spacing: 0.05em;
+    outline: none;
+  }
+  .add-form input:focus { border-color: var(--accent-mid); }
+  .add-form input::placeholder { color: var(--text-hint); font-size: 14px; font-family: var(--sans); letter-spacing: 0; }
+  .add-form .hint { font-size: 12px; color: var(--text-muted); }
+  .btn-confirm { padding: 8px 16px; border-radius: var(--radius-sm); border: none; background: var(--accent); color: #fff; font-family: var(--sans); font-size: 14px; cursor: pointer; white-space: nowrap; }
+  .btn-confirm:hover { background: #1e3a0e; }
+
+  /* Phase hint */
+  .phase-hint {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 48px;
+  }
+  .phase-hint .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--text-hint);
+    flex-shrink: 0;
+  }
+  .phase-hint.active-hint .dot { background: var(--accent-mid); }
+  .phase-hint strong { color: var(--text); font-family: var(--mono); font-size: 16px; }
+
+  /* Menu tabs */
+  .menu-tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+  .menu-tab {
+    padding: 6px 16px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 13px;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: all 0.15s;
+    font-family: var(--sans);
+  }
+  .menu-tab:hover { border-color: var(--accent-mid); color: var(--accent); }
+  .menu-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  /* Menu grid */
+  .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
+  .menu-btn {
+    padding: 14px 12px;
+    border-radius: var(--radius);
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .menu-btn:hover { border-color: var(--accent-mid); background: var(--accent-light); }
+  .menu-btn.selected {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+  .menu-btn .emoji { font-size: 24px; line-height: 1; }
+  .menu-btn .name { font-size: 13px; font-weight: 500; color: var(--text); line-height: 1.3; }
+  .menu-btn .price { font-family: var(--mono); font-size: 12px; color: var(--text-hint); }
+  .menu-btn.selected .price { color: var(--accent-mid); }
+
+  /* Order list */
+  .order-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .order-empty { padding: 24px; text-align: center; color: var(--text-hint); font-size: 14px; }
+  .order-row {
+    display: flex;
+    align-items: center;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    gap: 12px;
+  }
+  .order-row:last-child { border-bottom: none; }
+  .order-initials {
+    font-family: var(--mono);
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--accent);
+    min-width: 40px;
+    background: var(--accent-light);
+    padding: 3px 8px;
+    border-radius: 6px;
+    text-align: center;
+  }
+  .order-menu { flex: 1; font-size: 14px; color: var(--text); }
+  .order-price { font-family: var(--mono); font-size: 13px; color: var(--text-muted); }
+  .order-del {
+    background: none; border: none; cursor: pointer;
+    color: var(--text-hint); font-size: 18px; line-height: 1;
+    padding: 2px 4px; border-radius: 4px; transition: color 0.1s;
+  }
+  .order-del:hover { color: var(--danger); }
+  .order-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    background: var(--surface2);
+    border-top: 1px solid var(--border-strong);
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+  .order-total strong { font-family: var(--mono); font-size: 17px; color: var(--text); }
+
+  /* Bottom bar */
+  .bottom-bar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex;
+    gap: 8px;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+  .btn-copy {
+    flex: 1;
+    padding: 13px;
+    border-radius: var(--radius);
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    font-family: var(--sans);
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: background 0.15s;
+  }
+  .btn-copy:hover { background: #1e3a0e; }
+  .btn-copy:active { transform: scale(0.98); }
+  .btn-reset {
+    padding: 13px 16px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: transparent;
+    font-size: 14px;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: all 0.15s;
+    font-family: var(--sans);
+  }
+  .btn-reset:hover { border-color: var(--danger); color: var(--danger); background: var(--danger-light); }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 80px;
+    left: 50%;
+    transform: translateX(-50%) translateY(10px);
+    background: var(--text);
+    color: #fff;
+    padding: 10px 22px;
+    border-radius: var(--radius-pill);
+    font-size: 14px;
+    opacity: 0;
+    transition: all 0.2s;
+    pointer-events: none;
+    white-space: nowrap;
+    z-index: 200;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Animations */
+  @keyframes pop { 0%{transform:scale(0.8);opacity:0} 70%{transform:scale(1.08)} 100%{transform:scale(1);opacity:1} }
+  .initial-card { animation: pop 0.2s ease; }
+
+  /* Divider */
+  .divider { border: none; border-top: 1px solid var(--border); margin: 8px 0 24px; }
+
+  /* Summary */
+  .summary-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .summary-row {
+    display: flex;
+    align-items: center;
+    padding: 11px 16px;
+    border-bottom: 1px solid var(--border);
+    gap: 12px;
+  }
+  .summary-row:last-child { border-bottom: none; }
+  .summary-menu { flex: 1; font-size: 14px; color: var(--text); }
+  .summary-count {
+    font-family: var(--mono);
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--accent);
+    min-width: 32px;
+    text-align: right;
+  }
+  .summary-names { font-size: 12px; color: var(--text-hint); min-width: 80px; text-align: right; line-height: 1.5; }
+  .summary-empty { padding: 20px; text-align: center; color: var(--text-hint); font-size: 14px; }
+  .view-tabs { display: flex; gap: 4px; margin-bottom: 12px; }
+  .view-tab {
+    flex: 1;
+    padding: 8px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 13px;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: all 0.15s;
+    font-family: var(--sans);
+    text-align: center;
+  }
+  .view-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  /* 입력 모드 탭 */
+  .input-mode-bar { display: flex; gap: 4px; margin-bottom: 20px; }
+  .input-mode-btn {
+    flex: 1; padding: 10px 8px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 13px; cursor: pointer;
+    color: var(--text-muted);
+    transition: all 0.15s;
+    font-family: var(--sans);
+    text-align: center; line-height: 1.4;
+  }
+  .input-mode-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  /* 메뉴→사람 모드: 사람 멀티선택 */
+  .multi-person-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+    gap: 8px; margin-top: 14px;
+  }
+  .multi-person-card {
+    aspect-ratio: 1;
+    border-radius: var(--radius);
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    cursor: pointer; transition: all 0.15s;
+    gap: 4px; font-family: var(--mono);
+    font-size: 16px; font-weight: 500;
+    color: var(--text);
+  }
+  .multi-person-card:hover { border-color: var(--accent-mid); background: var(--accent-light); }
+  .multi-person-card.picked {
+    background: var(--accent); border-color: var(--accent);
+    color: #fff; transform: scale(1.04);
+    box-shadow: 0 4px 16px rgba(45,80,22,0.25);
+  }
+  .multi-person-card .already-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent-mid);
+    position: absolute; top: 7px; right: 7px;
+  }
+  .multi-person-card { position: relative; }
+  .multi-person-card.picked .already-dot { background: rgba(255,255,255,0.5); }
+  .multi-confirm-bar {
+    display: none; margin-top: 14px;
+    background: var(--accent-light);
+    border: 1px solid var(--accent-mid);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    align-items: center; gap: 12px;
+  }
+  .multi-confirm-bar.visible { display: flex; }
+  .multi-confirm-info { flex: 1; font-size: 13px; color: var(--accent); }
+  .multi-confirm-info strong { font-size: 15px; display: block; color: var(--text); margin-bottom: 2px; }
+  .btn-multi-confirm {
+    padding: 8px 18px; border-radius: var(--radius-sm);
+    border: none; background: var(--accent); color: #fff;
+    font-size: 14px; cursor: pointer; white-space: nowrap;
+    font-family: var(--sans);
+  }
+  .btn-multi-confirm:hover { background: #1e3a0e; }
+  .btn-multi-cancel {
+    padding: 8px 12px; border-radius: var(--radius-sm);
+    border: 1px solid var(--border); background: transparent;
+    font-size: 13px; cursor: pointer; color: var(--text-muted);
+    font-family: var(--sans);
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-title">
+    ☕ 커피 주문 <span>이니셜 주문</span>
+  </div>
+  <div class="header-count" id="header-count">0명</div>
+</div>
+
+<div class="main">
+
+  <!-- 입력 모드 전환 -->
+  <div class="input-mode-bar">
+    <button class="input-mode-btn active" id="mode-btn-person" onclick="switchInputMode('person')">👤 사람 → 메뉴<br><span style="font-size:11px;opacity:0.7">한 명씩 선택</span></button>
+    <button class="input-mode-btn" id="mode-btn-menu" onclick="switchInputMode('menu')">☕ 메뉴 → 사람<br><span style="font-size:11px;opacity:0.7">여러 명 한번에</span></button>
+  </div>
+
+  <!-- 모드 A: 사람→메뉴 -->
+  <div id="mode-person">
+    <div class="section">
+      <div class="section-label">참여자</div>
+      <div class="initials-grid" id="initials-grid"></div>
+      <div class="add-form" id="add-form">
+        <input id="new-initial" placeholder="이름 입력" maxlength="4" autocomplete="off" />
+        <button class="btn-confirm" onclick="confirmAdd()">추가</button>
+      </div>
+    </div>
+    <hr class="divider">
+    <div class="section">
+      <div class="section-label">메뉴 선택</div>
+      <div class="phase-hint" id="phase-hint">
+        <span class="dot"></span>
+        <span>이름을 선택하면 메뉴를 고를 수 있어요</span>
+      </div>
+      <div class="menu-tabs" id="menu-tabs"></div>
+      <div class="menu-grid" id="menu-grid"></div>
+    </div>
+  </div>
+
+  <!-- 모드 B: 메뉴→사람 -->
+  <div id="mode-menu" style="display:none">
+    <div class="section">
+      <div class="section-label">메뉴 선택</div>
+      <div class="phase-hint" id="phase-hint-b">
+        <span class="dot"></span>
+        <span>메뉴를 먼저 선택해 주세요</span>
+      </div>
+      <div class="menu-tabs" id="menu-tabs-b"></div>
+      <div class="menu-grid" id="menu-grid-b"></div>
+      <div class="multi-person-grid" id="multi-person-grid" style="display:none"></div>
+      <div class="multi-confirm-bar" id="multi-confirm-bar">
+        <div class="multi-confirm-info">
+          <strong id="multi-menu-name"></strong>
+          <span id="multi-picked-names">선택된 사람 없음</span>
+        </div>
+        <button class="btn-multi-cancel" onclick="cancelMulti()">취소</button>
+        <button class="btn-multi-confirm" onclick="confirmMulti()">등록</button>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="section">
+    <div class="section-label">주문 정리</div>
+    <div class="view-tabs">
+      <button class="view-tab active" id="tab-list" onclick="switchView('list')">👤 개인별</button>
+      <button class="view-tab" id="tab-summary" onclick="switchView('summary')">☕ 메뉴별 집계</button>
+    </div>
+    <div id="order-card">
+      <div class="order-empty">아직 주문이 없어요</div>
+    </div>
+  </div>
+
+</div>
+
+<div class="bottom-bar">
+  <button class="btn-copy" onclick="copyOrder()">📋 주문 복사하기</button>
+  <button class="btn-reset" onclick="resetOrders()">초기화</button>
+</div>
+
+<div class="toast" id="toast">클립보드에 복사됐어요!</div>
+
+<script>
+const menuCategories = {
+  '☕ ICE': [
+    { name: '아메리카노 ICE', emoji: '🧊', price: 0 },
+    { name: '꿀아메리카노 ICE', emoji: '🍯', price: 0 },
+    { name: '헤이즐넛 아메리카노 ICE', emoji: '🌰', price: 0 },
+    { name: '바닐라 아메리카노 ICE', emoji: '🌿', price: 0 },
+    { name: '메가리카노 ICE', emoji: '⚡', price: 0 },
+    { name: '콜드브루', emoji: '🧊', price: 0 },
+    { name: '디카페인 아메리카노 ICE', emoji: '🧊', price: 0 },
+    { name: '카페모카 ICE', emoji: '🍫', price: 0 },
+    { name: '카라멜마끼아또 ICE', emoji: '🍮', price: 0 },
+    { name: '연유라떼 ICE', emoji: '🥛', price: 0 },
+    { name: '카페라떼 ICE', emoji: '🥛', price: 0 },
+    { name: '바닐라라떼 ICE', emoji: '🌿', price: 0 },
+    { name: '헤이즐넛라떼 ICE', emoji: '🌰', price: 0 },
+    { name: '녹차라떼 ICE', emoji: '🍵', price: 0 },
+    { name: '초코라떼 ICE', emoji: '🍫', price: 0 },
+    { name: '민트초코라떼 ICE', emoji: '🌱', price: 0 },
+    { name: '고구마라떼 ICE', emoji: '🍠', price: 0 },
+    { name: '토피넛라떼 ICE', emoji: '🌰', price: 0 },
+    { name: '딸기라떼 ICE', emoji: '🍓', price: 0 },
+    { name: '곡물라떼 ICE', emoji: '🌾', price: 0 },
+    { name: '피스타치오라떼 ICE', emoji: '🟢', price: 0 },
+    { name: '슈크림라떼 ICE', emoji: '🧁', price: 0 },
+  ],
+  '☕ HOT': [
+    { name: '아메리카노 HOT', emoji: '🔥', price: 0 },
+    { name: '꿀아메리카노 HOT', emoji: '🍯', price: 0 },
+    { name: '헤이즐넛 아메리카노 HOT', emoji: '🌰', price: 0 },
+    { name: '바닐라 아메리카노 HOT', emoji: '🌿', price: 0 },
+    { name: '디카페인 아메리카노 HOT', emoji: '🔥', price: 0 },
+    { name: '카푸치노', emoji: '☁️', price: 0 },
+    { name: '에스프레소', emoji: '⚡', price: 0 },
+    { name: '카페모카 HOT', emoji: '🍫', price: 0 },
+    { name: '카라멜마끼아또 HOT', emoji: '🍮', price: 0 },
+    { name: '연유라떼 HOT', emoji: '🥛', price: 0 },
+    { name: '카페라떼 HOT', emoji: '🥛', price: 0 },
+    { name: '바닐라라떼 HOT', emoji: '🌿', price: 0 },
+    { name: '헤이즐넛라떼 HOT', emoji: '🌰', price: 0 },
+    { name: '녹차라떼 HOT', emoji: '🍵', price: 0 },
+    { name: '초코라떼 HOT', emoji: '🍫', price: 0 },
+    { name: '민트초코라떼 HOT', emoji: '🌱', price: 0 },
+    { name: '고구마라떼 HOT', emoji: '🍠', price: 0 },
+    { name: '토피넛라떼 HOT', emoji: '🌰', price: 0 },
+    { name: '딸기라떼 HOT', emoji: '🍓', price: 0 },
+    { name: '곡물라떼 HOT', emoji: '🌾', price: 0 },
+    { name: '피스타치오라떼 HOT', emoji: '🟢', price: 0 },
+    { name: '슈크림라떼 HOT', emoji: '🧁', price: 0 },
+  ],
+  '🍵 차': [
+    { name: '유자차', emoji: '🍋', price: 0 },
+    { name: '레몬차', emoji: '🍋', price: 0 },
+    { name: '자몽차', emoji: '🍊', price: 0 },
+    { name: '허니자몽블랙티', emoji: '🍯', price: 0 },
+    { name: '얼그레이티', emoji: '🫖', price: 0 },
+    { name: '캐모마일', emoji: '🌼', price: 0 },
+    { name: '페퍼민트', emoji: '🌱', price: 0 },
+    { name: '자스민티', emoji: '🌸', price: 0 },
+    { name: '녹차', emoji: '🍵', price: 0 },
+    { name: '복숭아아이스티', emoji: '🍑', price: 0 },
+    { name: '레몬말차아이스티', emoji: '🍵', price: 0 },
+    { name: '망고폼 자스민티', emoji: '🥭', price: 0 },
+  ],
+  '🍹 주스/에이드': [
+    { name: '딸기바나나주스', emoji: '🍓', price: 0 },
+    { name: '망고바나나주스', emoji: '🥭', price: 0 },
+    { name: '키위주스', emoji: '🥝', price: 0 },
+    { name: '토마토주스', emoji: '🍅', price: 0 },
+    { name: '꿀수박주스', emoji: '🍉', price: 0 },
+    { name: '플레인요거트스무디', emoji: '🥤', price: 0 },
+    { name: '딸기요거트스무디', emoji: '🍓', price: 0 },
+    { name: '블루베리요거트스무디', emoji: '🫐', price: 0 },
+    { name: '쿠키프라페', emoji: '🍪', price: 0 },
+    { name: '민트초코프라페', emoji: '🌱', price: 0 },
+    { name: '초코쿠키프라페', emoji: '🍫', price: 0 },
+    { name: '자몽에이드', emoji: '🍊', price: 0 },
+    { name: '레몬에이드', emoji: '🍋', price: 0 },
+    { name: '청포도에이드', emoji: '🍇', price: 0 },
+    { name: '파인망고코코스무디', emoji: '🍍', price: 0 },
+    { name: '수박소르베 밀키스무디', emoji: '🍉', price: 0 },
+    { name: '수박 리치코코 슬러시', emoji: '🍉', price: 0 },
+  ],
+  '🍧 빙수': [
+    { name: '팥빙 젤라또 파르페', emoji: '🍧', price: 0 },
+    { name: '말차 팥빙 젤라또 파르페', emoji: '🍧', price: 0 },
+    { name: '컵빙수 시리즈', emoji: '🍧', price: 0 },
+    { name: '망고빙수 (시즌)', emoji: '🥭', price: 0 },
+    { name: '딸기빙수 (시즌)', emoji: '🍓', price: 0 },
+  ],
+};
+
+const STORAGE_KEY = 'coffee_initials_v8';
+let initials = [];
+let orders = {};
+let selected = null;
+let activeCategory = Object.keys(menuCategories)[0];
+let activeCategoryB = Object.keys(menuCategories)[0];
+let addingMode = false;
+let currentView = 'list';
+let inputMode = 'person'; // 'person' | 'menu'
+let multiSelectedMenu = null;
+let multiPickedPersons = new Set();
+
+const FIXED_INITIALS = ['김월','이하','전영','김희','최말','김연','한선','황효','민성','윤미','손세','이종','최승','홍희','이성','곽하','김수'];
+
+function loadData() {
+  initials = [...FIXED_INITIALS]; // 항상 고정 이름 사용
+  try {
+    const d = localStorage.getItem(STORAGE_KEY);
+    if (d) orders = JSON.parse(d);
+  } catch(e) {}
+}
+function saveData() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(orders)); } catch(e) {}
+}
+
+function render() {
+  renderInitials();
+  renderMenuTabs();
+  renderMenu();
+  if (inputMode === 'menu') {
+    renderMenuTabsB();
+    renderMenuB();
+  }
+  renderOrders();
+  renderHint();
+  updateHeaderCount();
+}
+
+function updateHeaderCount() {
+  const cnt = Object.keys(orders).length;
+  const total = Object.values(orders).reduce((s, arr) => s + arr.length, 0);
+  document.getElementById('header-count').textContent = `${cnt}명 · ${total}개`;
+}
+
+function renderInitials() {
+  const grid = document.getElementById('initials-grid');
+  grid.innerHTML = '';
+  initials.forEach(ini => {
+    const card = document.createElement('button');
+    const isActive = selected === ini;
+    const items = orders[ini] || [];
+    card.className = 'initial-card' + (isActive ? ' active' : '');
+    card.setAttribute('aria-label', ini + ' 선택');
+    const badge = items.length > 0 ? `<span class="order-mini">${items.length}개</span><span class="ordered-badge"></span>` : '';
+    card.innerHTML = `<span class="initials">${ini}</span>${badge}`;
+    card.onclick = () => { selected = selected === ini ? null : ini; render(); };
+    grid.appendChild(card);
+  });
+  const addCard = document.createElement('button');
+  addCard.className = 'add-initial-card';
+  addCard.innerHTML = `<span>+</span><span>추가</span>`;
+  addCard.onclick = () => {
+    addingMode = !addingMode;
+    const form = document.getElementById('add-form');
+    form.className = 'add-form' + (addingMode ? ' visible' : '');
+    if (addingMode) {
+      const inp = document.getElementById('new-initial');
+      inp.value = ''; inp.focus();
+      inp.oninput = () => {};
+      inp.onkeydown = e => {
+        if (e.key === 'Enter') confirmAdd();
+        if (e.key === 'Escape') { addingMode = false; form.className = 'add-form'; }
+      };
+    }
+  };
+  grid.appendChild(addCard);
+}
+
+function confirmAdd() {
+  const val = document.getElementById('new-initial').value.trim();
+  if (val && !initials.includes(val)) { initials.push(val); }
+  addingMode = false;
+  document.getElementById('add-form').className = 'add-form';
+  render();
+}
+
+function renderHint() {
+  const hint = document.getElementById('phase-hint');
+  if (!selected) {
+    hint.className = 'phase-hint';
+    hint.innerHTML = `<span class="dot"></span><span>이름을 선택하면 메뉴를 고를 수 있어요</span>`;
+  } else {
+    const items = orders[selected] || [];
+    hint.className = 'phase-hint active-hint';
+    if (items.length > 0) {
+      hint.innerHTML = `<span class="dot"></span><strong>${selected}</strong><span> — ${items.map(i=>i.name).join(', ')} (${items.length}개) · 메뉴를 탭해 추가/제거</span>`;
+    } else {
+      hint.innerHTML = `<span class="dot"></span><strong>${selected}</strong><span> 님의 메뉴를 선택해 주세요 (여러 개 가능)</span>`;
+    }
+  }
+}
+
+function renderMenuTabs() {
+  const tabs = document.getElementById('menu-tabs');
+  tabs.innerHTML = '';
+  Object.keys(menuCategories).forEach(cat => {
+    const btn = document.createElement('button');
+    btn.className = 'menu-tab' + (activeCategory === cat ? ' active' : '');
+    btn.textContent = cat;
+    btn.onclick = () => { activeCategory = cat; renderMenuTabs(); renderMenu(); };
+    tabs.appendChild(btn);
+  });
+}
+
+function renderMenu() {
+  const grid = document.getElementById('menu-grid');
+  grid.innerHTML = '';
+  menuCategories[activeCategory].forEach(item => {
+    const items = selected ? (orders[selected] || []) : [];
+    const isSelected = items.some(i => i.name === item.name);
+    const btn = document.createElement('button');
+    btn.className = 'menu-btn' + (isSelected ? ' selected' : '');
+    const countBadge = isSelected ? `<span style="font-family:var(--mono);font-size:11px;color:var(--accent);font-weight:500;">✓</span>` : '';
+    btn.innerHTML = `<span class="emoji">${item.emoji}</span><span class="name">${item.name}</span>${countBadge}`;
+    btn.onclick = () => {
+      if (!selected) {
+        const hint = document.getElementById('phase-hint');
+        hint.innerHTML = `<span class="dot" style="background:#A32D2D"></span><span style="color:#A32D2D">먼저 이름을 선택해 주세요!</span>`;
+        return;
+      }
+      if (!orders[selected]) orders[selected] = [];
+      const idx = orders[selected].findIndex(i => i.name === item.name);
+      if (idx >= 0) orders[selected].splice(idx, 1); // 이미 있으면 제거
+      else orders[selected].push({ name: item.name, price: 0 }); // 없으면 추가
+      if (orders[selected].length === 0) delete orders[selected];
+      saveData();
+      render();
+    };
+    grid.appendChild(btn);
+  });
+}
+
+function switchInputMode(mode) {
+  inputMode = mode;
+  document.getElementById('mode-btn-person').className = 'input-mode-btn' + (mode === 'person' ? ' active' : '');
+  document.getElementById('mode-btn-menu').className = 'input-mode-btn' + (mode === 'menu' ? ' active' : '');
+  document.getElementById('mode-person').style.display = mode === 'person' ? '' : 'none';
+  document.getElementById('mode-menu').style.display = mode === 'menu' ? '' : 'none';
+  if (mode === 'menu') { renderMenuTabsB(); renderMenuB(); }
+  multiSelectedMenu = null;
+  multiPickedPersons = new Set();
+  updateMultiConfirmBar();
+}
+
+function renderMenuTabsB() {
+  const tabs = document.getElementById('menu-tabs-b');
+  tabs.innerHTML = '';
+  Object.keys(menuCategories).forEach(cat => {
+    const btn = document.createElement('button');
+    btn.className = 'menu-tab' + (activeCategoryB === cat ? ' active' : '');
+    btn.textContent = cat;
+    btn.onclick = () => { activeCategoryB = cat; renderMenuTabsB(); renderMenuB(); };
+    tabs.appendChild(btn);
+  });
+}
+
+function renderMenuB() {
+  const grid = document.getElementById('menu-grid-b');
+  grid.innerHTML = '';
+  menuCategories[activeCategoryB].forEach(item => {
+    const isSelected = multiSelectedMenu === item.name;
+    const btn = document.createElement('button');
+    btn.className = 'menu-btn' + (isSelected ? ' selected' : '');
+    btn.innerHTML = `<span class="emoji">${item.emoji}</span><span class="name">${item.name}</span>`;
+    btn.onclick = () => {
+      multiSelectedMenu = multiSelectedMenu === item.name ? null : item.name;
+      if (!multiSelectedMenu) multiPickedPersons = new Set();
+      renderMenuB();
+      renderMultiPersonGrid();
+      updateMultiConfirmBar();
+      updatePhaseHintB();
+    };
+    grid.appendChild(btn);
+  });
+}
+
+function renderMultiPersonGrid() {
+  const grid = document.getElementById('multi-person-grid');
+  if (!multiSelectedMenu) { grid.style.display = 'none'; return; }
+  grid.style.display = 'grid';
+  grid.innerHTML = '';
+  initials.forEach(ini => {
+    const isPicked = multiPickedPersons.has(ini);
+    const alreadyHas = (orders[ini] || []).some(i => i.name === multiSelectedMenu);
+    const card = document.createElement('button');
+    card.className = 'multi-person-card' + (isPicked || alreadyHas ? ' picked' : '');
+    card.innerHTML = `${ini}${alreadyHas && !isPicked ? '<span class="already-dot"></span>' : ''}`;
+    card.title = alreadyHas ? `이미 주문됨` : '';
+    card.onclick = () => {
+      if (multiPickedPersons.has(ini)) multiPickedPersons.delete(ini);
+      else multiPickedPersons.add(ini);
+      renderMultiPersonGrid();
+      updateMultiConfirmBar();
+    };
+    grid.appendChild(card);
+  });
+}
+
+function updatePhaseHintB() {
+  const hint = document.getElementById('phase-hint-b');
+  if (!multiSelectedMenu) {
+    hint.className = 'phase-hint';
+    hint.innerHTML = `<span class="dot"></span><span>메뉴를 먼저 선택해 주세요</span>`;
+  } else {
+    hint.className = 'phase-hint active-hint';
+    hint.innerHTML = `<span class="dot"></span><strong>${multiSelectedMenu}</strong><span> — 주문할 사람을 선택하세요</span>`;
+  }
+}
+
+function updateMultiConfirmBar() {
+  const bar = document.getElementById('multi-confirm-bar');
+  const names = [...multiPickedPersons];
+  if (!multiSelectedMenu || names.length === 0) { bar.className = 'multi-confirm-bar'; return; }
+  bar.className = 'multi-confirm-bar visible';
+  document.getElementById('multi-menu-name').textContent = multiSelectedMenu;
+  document.getElementById('multi-picked-names').textContent = names.join(', ') + ` (${names.length}명)`;
+}
+
+function confirmMulti() {
+  if (!multiSelectedMenu || multiPickedPersons.size === 0) return;
+  multiPickedPersons.forEach(ini => {
+    if (!orders[ini]) orders[ini] = [];
+    if (!orders[ini].some(i => i.name === multiSelectedMenu))
+      orders[ini].push({ name: multiSelectedMenu, price: 0 });
+  });
+  multiSelectedMenu = null;
+  multiPickedPersons = new Set();
+  saveData();
+  renderMenuB(); renderMultiPersonGrid(); updateMultiConfirmBar(); updatePhaseHintB();
+  renderOrders(); updateHeaderCount();
+  showToast('주문 등록 완료!');
+}
+
+function cancelMulti() {
+  multiSelectedMenu = null;
+  multiPickedPersons = new Set();
+  renderMenuB(); renderMultiPersonGrid(); updateMultiConfirmBar(); updatePhaseHintB();
+}
+
+function switchView(v) {
+  currentView = v;
+  document.getElementById('tab-list').className = 'view-tab' + (v === 'list' ? ' active' : '');
+  document.getElementById('tab-summary').className = 'view-tab' + (v === 'summary' ? ' active' : '');
+  renderOrders();
+}
+
+function renderOrders() {
+  if (currentView === 'summary') { renderSummary(); return; }
+  const card = document.getElementById('order-card');
+  const keys = Object.keys(orders);
+  if (keys.length === 0) {
+    card.innerHTML = '<div class="order-card"><div class="order-empty">아직 주문이 없어요</div></div>';
+    return;
+  }
+  const totalItems = keys.reduce((s, k) => s + orders[k].length, 0);
+  card.innerHTML = '<div class="order-card">' + keys.map(k =>
+    (orders[k] || []).map((item, idx) => `
+      <div class="order-row">
+        <span class="order-initials">${idx === 0 ? k : ''}</span>
+        <span class="order-menu">${item.name}</span>
+        <button class="order-del" onclick="removeOrderItem('${k}',${idx})" aria-label="삭제">×</button>
+      </div>
+    `).join('')
+  ).join('') + `
+    <div class="order-total">
+      <span>총 ${keys.length}명 · ${totalItems}개</span>
+    </div>
+  </div>`;
+  updateHeaderCount();
+}
+
+function renderSummary() {
+  const card = document.getElementById('order-card');
+  const keys = Object.keys(orders);
+  if (keys.length === 0) {
+    card.innerHTML = '<div class="summary-card"><div class="summary-empty">아직 주문이 없어요</div></div>';
+    return;
+  }
+  const tally = {};
+  keys.forEach(k => {
+    (orders[k] || []).forEach(item => {
+      if (!tally[item.name]) tally[item.name] = [];
+      tally[item.name].push(k);
+    });
+  });
+  const sorted = Object.entries(tally).sort((a, b) => b[1].length - a[1].length);
+  const totalItems = sorted.reduce((s, [, names]) => s + names.length, 0);
+  card.innerHTML = '<div class="summary-card">' + sorted.map(([menu, names]) => `
+    <div class="summary-row">
+      <span class="summary-menu">${menu}</span>
+      <span class="summary-names">${names.join(', ')}</span>
+      <span class="summary-count">${names.length}개</span>
+    </div>
+  `).join('') + `
+    <div class="order-total">
+      <span>총 ${keys.length}명 · ${totalItems}개 · ${sorted.length}종류</span>
+    </div>
+  </div>`;
+  updateHeaderCount();
+}
+
+function removeOrderItem(ini, idx) {
+  if (!orders[ini]) return;
+  orders[ini].splice(idx, 1);
+  if (orders[ini].length === 0) delete orders[ini];
+  saveData();
+  render();
+}
+
+function copyOrder() {
+  const keys = Object.keys(orders);
+  if (keys.length === 0) { showToast('주문이 없어요'); return; }
+  let text;
+  if (currentView === 'summary') {
+    const tally = {};
+    keys.forEach(k => {
+      (orders[k] || []).forEach(item => {
+        if (!tally[item.name]) tally[item.name] = [];
+        tally[item.name].push(k);
+      });
+    });
+    const sorted = Object.entries(tally).sort((a, b) => b[1].length - a[1].length);
+    const totalItems = sorted.reduce((s, [, n]) => s + n.length, 0);
+    const lines = sorted.map(([menu, names]) => `${menu} ${names.length}개 (${names.join(', ')})`).join('\n');
+    text = `☕ 주문 집계 (${keys.length}명 · ${totalItems}개)\n${lines}`;
+  } else {
+    const lines = keys.map(k => `${k}: ${(orders[k]||[]).map(i=>i.name).join(', ')}`).join('\n');
+    const totalItems = keys.reduce((s, k) => s + orders[k].length, 0);
+    text = `☕ 주문 (${keys.length}명 · ${totalItems}개)\n${lines}`;
+  }
+  navigator.clipboard.writeText(text).then(() => showToast('클립보드에 복사됐어요!')).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    showToast('클립보드에 복사됐어요!');
+  });
+}
+
+function resetOrders() {
+  if (Object.keys(orders).length === 0) return;
+  if (!confirm('주문 목록을 초기화할까요?\n(이름 목록은 유지돼요)')) return;
+  orders = {}; selected = null;
+  saveData();
+  render();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// Init
+loadData();
+render();
+</script>
+</body>
+</html>
